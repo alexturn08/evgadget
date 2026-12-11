@@ -108,6 +108,7 @@
   .card.out{opacity:.55}
   .pic{position:relative;aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center}
   .pic img{width:100%;height:100%;object-fit:contain;padding:10px}
+  .pic img.wide,.tile .ti img.wide{object-fit:cover;padding:0}
   .pic .noimg{font-size:40px;opacity:.25}
   .badge{position:absolute;top:8px;left:8px;background:var(--accent);color:var(--accent-text);
     font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px}
@@ -234,6 +235,8 @@ JBL,JBL Flip 7,JBL,Black,11990,да,,,
 };
 
 /* ---------- утилиты ---------- */
+// широкий студийный кадр (товар по центру на однотонном фоне) — заполняем квадрат
+function wideFit(img){ if(img.naturalWidth / img.naturalHeight > 1.3) img.classList.add("wide"); }
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => n ? n.toLocaleString("ru-RU") + " ₽" : "Цена по запросу";
@@ -382,7 +385,7 @@ function renderGroup(n){
   $("#app").innerHTML = top + `<div class="tiles">` + n.kids.map((k,i) => {
     const {models, photo} = nodeInfo(k);
     return `<button class="tile" data-kid="${i}">
-      <div class="ti">${photo ? `<img loading="lazy" src="${esc(photo)}" alt="">` : `<span class="ini">${esc(k.name[0]||"")}</span>`}</div>
+      <div class="ti">${photo ? `<img loading="lazy" src="${esc(photo)}" alt="" onload="wideFit(this)">` : `<span class="ini">${esc(k.name[0]||"")}</span>`}</div>
       <div class="tn"><div class="tt">${esc(k.name)}</div><div class="tc">${plural(models,"модель","модели","моделей")}</div></div>
     </button>`; }).join("") + `</div>`;
 }
@@ -480,7 +483,7 @@ function card(p, idx, global){
   }).join("");
   return `<div class="card ${allOut?"out":""}">
     <div class="pic">
-      ${photo ? `<img loading="lazy" src="${esc(photo)}" alt="${esc(p.model)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'noimg',textContent:'📦'}))">` : `<div class="noimg">📦</div>`}
+      ${photo ? `<img loading="lazy" src="${esc(photo)}" alt="${esc(p.model)}" onload="wideFit(this)" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'noimg',textContent:'📦'}))">` : `<div class="noimg">📦</div>`}
       ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
     </div>
     <div class="body">
